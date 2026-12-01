@@ -10,6 +10,7 @@
 
 import { BlogClient, type BlogArticleSummary } from "babylovegrowth-next-js-blog";
 import type { Post } from "@/components/BlogIndex";
+import { stripLeadingCoverMarkdown } from "./strip-cover-image";
 
 /** BLG data is cached for a day in production, ~10s in dev. */
 export const BLOG_REVALIDATE_SECONDS =
@@ -119,7 +120,8 @@ export async function getRemotePostBySlug(
     if (!a || !a.published) return null;
     return {
       ...toPost(a),
-      body: fixFees(a.slug, a.content_markdown),
+      // The hero already shows the cover, so drop a matching image at the top of the body.
+      body: stripLeadingCoverMarkdown(fixFees(a.slug, a.content_markdown), a.hero_image_url),
       faqJsonLd: fixFeesJson(a.slug, a.faqJsonLd),
     };
   } catch (err) {
