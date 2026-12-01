@@ -125,7 +125,10 @@ export async function getRemotePostBySlug(
       faqJsonLd: fixFeesJson(a.slug, a.faqJsonLd),
     };
   } catch (err) {
+    // The client returns null only for a real 404 (handled above). Anything
+    // else (429, 5xx, network) must not become notFound(), which ISR would
+    // cache for the revalidate window. Rethrow so it is a 500 that retries.
     console.error(`[blog] BabyLoveGrowth article "${slug}" failed:`, err);
-    return null;
+    throw err;
   }
 }
