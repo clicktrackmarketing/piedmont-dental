@@ -21,7 +21,13 @@ type Params = { slug: string };
 export const revalidate = 3600; // hourly: scheduled posts release on their day (lib/publish)
 
 export async function generateStaticParams(): Promise<Params[]> {
-  return (await getAllPostMeta()).map((p) => ({ slug: p.slug }));
+  // Only the hand-written archive is prerendered. BLG allows 2 requests/second
+  // per key; prerendering every BLG article at build bursts past that and the
+  // 429s were baked into the build as 404 pages. BLG posts render on first
+  // request (dynamicParams) and are then cached via ISR.
+  return (await getAllPostMeta())
+    .filter((p) => (p as { source?: string }).source !== "blg")
+    .map((p) => ({ slug: p.slug }));
 }
 
 export async function generateMetadata({
