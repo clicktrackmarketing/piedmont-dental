@@ -460,7 +460,7 @@ export default function BlogIndex({ posts: all = posts }: { posts?: Post[] }) {
             </h2>
           </div>
           <p className="lede">
-            We publish around once a month — long-form articles on cosmetic
+            We publish around once a week — long-form articles on cosmetic
             dentistry, implants, family care, and the practical day-to-day of
             keeping a healthy smile.
           </p>
