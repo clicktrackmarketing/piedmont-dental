@@ -450,13 +450,6 @@ export async function POST(request: NextRequest) {
     return jsonError(400, "email or phone is required");
   }
 
-  // A2P 10DLC: every phone-collecting form on this site requires SMS
-  // consent before submission is allowed client-side. Enforce it
-  // server-side too, defensively.
-  if (typedPhone && body.form_consent_sms !== true) {
-    return jsonError(400, "SMS consent is required when a phone number is provided");
-  }
-
   // The identity this route may write: never an invalid email.
   const identity: SubmittedIdentity = {
     first_name: body.first_name,

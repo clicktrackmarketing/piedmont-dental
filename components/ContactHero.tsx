@@ -28,7 +28,6 @@ export default function ContactHero() {
   const [patientStatus, setPatientStatus] = useState<"New Patient" | "Existing Patient" | "">("");
   const [message, setMessage] = useState("");
   const [smsConsent, setSmsConsent] = useState(false);
-  const [consentError, setConsentError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
@@ -43,11 +42,6 @@ export default function ContactHero() {
     e.preventDefault();
     setErrorMessage("");
 
-    if (!smsConsent) {
-      setConsentError("Please check the box above to consent to text messages before sending.");
-      return;
-    }
-    setConsentError("");
     setSubmitting(true);
 
     const { firstName, lastName } = splitName(name);
@@ -71,10 +65,15 @@ export default function ContactHero() {
       form_message: message,
       patient_message: message,
       are_you_a_new_or_existing_patient: patientStatus || undefined,
-      form_consent_sms: true,
-      form_consent_marketing: true,
-      form_consent_sms_timestamp: nowIso,
-      form_consent_sms_text: SMS_CONSENT_TEXT,
+      // Optional box: consent is sent only when the visitor ticked it.
+      ...(smsConsent
+        ? {
+            form_consent_sms: true,
+            form_consent_marketing: true,
+            form_consent_sms_timestamp: nowIso,
+            form_consent_sms_text: SMS_CONSENT_TEXT,
+          }
+        : {}),
       note: `Contact form submission — ${patientStatus || "patient status not given"}.\n\nMessage:\n${message}`,
       ...attribution,
       ...(trackingOptOut ? { tracking_opt_out: true } : {}),
@@ -285,11 +284,7 @@ export default function ContactHero() {
               <SmsConsent
                 id="contact-sms-consent"
                 checked={smsConsent}
-                onCheckedChange={(v) => {
-                  setSmsConsent(v);
-                  if (v) setConsentError("");
-                }}
-                errorMessage={consentError}
+                onCheckedChange={setSmsConsent}
               />
 
               <p className="form-disclaimer">

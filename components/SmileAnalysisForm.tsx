@@ -43,7 +43,6 @@ export default function SmileAnalysisForm() {
   const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [smsConsent, setSmsConsent] = useState(false);
-  const [consentError, setConsentError] = useState("");
   const [contactData, setContactData] = useState({
     firstName: "",
     lastName: "",
@@ -71,11 +70,6 @@ export default function SmileAnalysisForm() {
     e.preventDefault();
     setErrorMessage("");
 
-    if (!smsConsent) {
-      setConsentError("Please check the box above to consent to text messages before submitting.");
-      return;
-    }
-    setConsentError("");
     setSubmitting(true);
 
     const formattedAnswers = [
@@ -110,10 +104,15 @@ export default function SmileAnalysisForm() {
       form_intent_type: "consultation",
       smile_analysis_yes_count: yesCount,
       smile_analysis_answers: formattedAnswers,
-      form_consent_sms: true,
-      form_consent_marketing: true,
-      form_consent_sms_timestamp: nowIso,
-      form_consent_sms_text: SMS_CONSENT_TEXT,
+      // Optional box: consent is sent only when the visitor ticked it.
+      ...(smsConsent
+        ? {
+            form_consent_sms: true,
+            form_consent_marketing: true,
+            form_consent_sms_timestamp: nowIso,
+            form_consent_sms_text: SMS_CONSENT_TEXT,
+          }
+        : {}),
       note: `Smile Analysis quiz — ${yesCount}/${QUESTIONS.length} yes answers.\n\n${formattedAnswers}`,
       ...attribution,
       ...(trackingOptOut ? { tracking_opt_out: true } : {}),
@@ -346,11 +345,7 @@ export default function SmileAnalysisForm() {
         <SmsConsent
           id="smile-analysis-sms-consent"
           checked={smsConsent}
-          onCheckedChange={(v) => {
-            setSmsConsent(v);
-            if (v) setConsentError("");
-          }}
-          errorMessage={consentError}
+          onCheckedChange={setSmsConsent}
         />
 
         {errorMessage && (
