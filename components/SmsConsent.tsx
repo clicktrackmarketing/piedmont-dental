@@ -7,8 +7,6 @@ interface SmsConsentProps {
   id: string;
   checked: boolean;
   onCheckedChange: (next: boolean) => void;
-  /** Error string shown below the checkbox when submit is blocked. */
-  errorMessage?: string;
 }
 
 /**
@@ -20,10 +18,10 @@ interface SmsConsentProps {
  *
  * Each form using this component must:
  *   1. Manage its own `checked` state.
- *   2. Gate submission on `checked === true`.
+ *   2. Submit whether or not it is ticked: consent is optional.
  *   3. Send `form_consent_sms: true, form_consent_marketing: true`,
  *      `form_consent_sms_timestamp`, and `form_consent_sms_text` in the
- *      lead payload when submitted.
+ *      lead payload ONLY when it is ticked.
  *
  * Place directly under the form's Submit button.
  */
@@ -31,9 +29,7 @@ export default function SmsConsent({
   id,
   checked,
   onCheckedChange,
-  errorMessage,
 }: SmsConsentProps) {
-  const errorId = errorMessage ? `${id}-error` : undefined;
   return (
     <div className="sms-consent">
       <label htmlFor={id} className="form-consent">
@@ -42,9 +38,6 @@ export default function SmsConsent({
           type="checkbox"
           checked={checked}
           onChange={(e) => onCheckedChange(e.target.checked)}
-          aria-invalid={Boolean(errorMessage)}
-          aria-describedby={errorId}
-          required
         />
         <span>
           I consent to receive text messages from Piedmont Dental By Design,
@@ -64,11 +57,6 @@ export default function SmsConsent({
           .
         </span>
       </label>
-      {errorMessage && (
-        <p id={errorId} className="sms-consent-error" role="alert">
-          {errorMessage}
-        </p>
-      )}
     </div>
   );
 }
